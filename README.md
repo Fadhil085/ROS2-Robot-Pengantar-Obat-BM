@@ -6,7 +6,7 @@
   
 ## Dokumentasi UAS Sistem Robot Medis — Robot Pengantar Obat (ROS 2)
 
-> **Akses Web Dokumentasi Utama (GitHub Pages):*https://fadhil085.github.io/ROS2-Robot-Pengantar-Obat-BM/*
+> **Akses Web Dokumentasi Utama (GitHub Pages): *https://fadhil085.github.io/ROS2-Robot-Pengantar-Obat-BM/*
 > **[Buka Web Dokumentasi UAS] : https://github.com/Fadhil085/ROS2-Robot-Pengantar-Obat-BM/commit/accd03205ef076d15b7b6c0b61bf4b897def0f7d**
 >
 > *Panduan singkat: silakan klik tautan di atas untuk membuka halaman HTML lengkap (tampilan visual, penjelasan sistem, catatan kendala, dan galeri 10 screenshot yang bisa diperbesar). Tidak perlu mengklik file `index.html` secara langsung di GitHub.*
