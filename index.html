@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dokumentasi UAS ROS 2 — Robot Pengantar Obat</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#beranda" class="brand">ROS 2 • Robot Medis</a>
+      <nav class="nav-links">
+        <a href="#profil">Profil</a>
+        <a href="#pendahuluan">Pendahuluan</a>
+        <a href="#langkah">Langkah</a>
+        <a href="#kontrol">Kontrol</a>
+        <a href="#hasil">Hasil</a>
+        <a href="#kendala">Kendala</a>
+        <a href="#timeline">Timeline</a>
+      </nav>
+    </div>
+  </header>
+
+  <section id="beranda" class="hero">
+    <div class="container">
+      <span class="badge">UAS Sistem Robot Medis • ROS 2 Lyrical</span>
+      <h1>Simulasi Navigasi Robot Pengantar Obat</h1>
+      <p class="hero-desc">
+        Sistem teleoperasi 2D berbasis ROS 2 dengan arsitektur tiga node
+        (<code>/keyboard_publisher</code>, <code>/robot_subscriber</code>, dan
+        <code>/turtlesim</code>), dilengkapi dua mode kecepatan adaptif
+        serta fitur rem darurat untuk lingkungan rumah sakit.
+      </p>
+      <div class="hero-actions">
+        <a href="#hasil" class="btn btn-primary">Lihat Hasil &amp; rqt_graph</a>
+        <a href="#kendala" class="btn btn-outline">Catatan Troubleshooting</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <section id="profil" class="section">
+      <h2>Profil Anggota Kelompok</h2>
+      <p class="section-lead">
+        Tim pengembang simulasi Robot Pengantar Obat berbasis ROS 2 pada Windows 10 (Pixi).
+      </p>
+      <div class="card-grid cols-3">
+        <article class="card">
+          <h3>Reyhand Shevanco</h3>
+          <p class="meta">NIM: 123430114</p>
+          <p>Peran: Konfigurasi ROS 2 Lyrical, Pixi, dan pengujian <code>keyboard_publisher</code>.</p>
+        </article>
+        <article class="card">
+          <h3>M Fadhil Ananta Putra</h3>
+          <p class="meta">NIM: 123430085</p>
+          <p>Peran: Pengembangan logika <code>robot_subscriber</code> dan integrasi <code>turtlesim</code>.</p>
+        </article>
+        <article class="card">
+          <h3>Suci Aulia Rahmi</h3>
+          <p class="meta">NIM: 123430092</p>
+          <p>Peran: Dokumentasi pengujian, <code>rqt_graph</code>, dan publikasi GitHub Pages.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="pendahuluan" class="section">
+      <h2>Pendahuluan &amp; Pengenalan Projek</h2>
+      <div class="card-grid cols-2">
+        <article class="card">
+          <h3>Latar Belakang</h3>
+          <p>
+            Pengantaran obat dan sampel laboratorium menuju ruang isolasi membutuhkan
+            prosedur yang aman untuk mengurangi kontak langsung petugas medis.
+            Sebagai tahap uji logika navigasi sebelum diterapkan ke perangkat keras,
+            sistem ini mensimulasikan kendali jarak jauh robot pengantar obat pada
+            kanvas 2D menggunakan <code>turtlesim</code>.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Arsitektur Komunikasi ROS 2</h3>
+          <ul class="clean-list">
+            <li><strong>Topik 1:</strong> <code>/perintah_robot</code> (<code>std_msgs/msg/String</code>) dari operator menuju node logika.</li>
+            <li><strong>Topik 2:</strong> <code>/turtle1/cmd_vel</code> (<code>geometry_msgs/msg/Twist</code>) dari node logika ke simulator.</li>
+            <li><strong>Logika cerdas:</strong> Mode Koridor (<code>v = 2.0</code>), Mode Ruang Pasien/ICU (<code>v = 0.8</code>), status pengantaran, dan rem darurat (<code>0.0</code>).</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="langkah" class="section">
+      <h2>Langkah-Langkah Pembuatan Sistem</h2>
+      <div class="steps-grid">
+        <article class="card step-card">
+          <span class="step-num">01</span>
+          <h3>Setup Pixi &amp; ROS 2 Lyrical</h3>
+          <p>Memasang dependensi DLL lewat <code>pixi install</code> di <code>C:\dev\lyrical</code>, lalu mengaktifkan <code>pixi shell</code> dan memanggil <code>local_setup.bat</code> dari folder <code>ros2-windows</code>.</p>
+        </article>
+        <article class="card step-card">
+          <span class="step-num">02</span>
+          <h3>Membuat Workspace &amp; Package</h3>
+          <p>Membuat <code>C:\ros2_ws\src</code> dan menjalankan <code>ros2 pkg create --build-type ament_python robot_medis_pkg --dependencies rclpy std_msgs geometry_msgs</code>.</p>
+        </article>
+        <article class="card step-card">
+          <span class="step-num">03</span>
+          <h3>Menulis Node &amp; Registrasi</h3>
+          <p>Membuat <code>keyboard_publisher.py</code> (input aman Windows via <code>input()</code>) dan <code>robot_subscriber.py</code>, lalu mendaftarkannya di <code>entry_points</code> pada <code>setup.py</code>.</p>
+        </article>
+        <article class="card step-card">
+          <span class="step-num">04</span>
+          <h3>Build &amp; Eksekusi 4 Terminal</h3>
+          <p>Menjalankan <code>colcon build --packages-select robot_medis_pkg</code>, lalu membuka 4 jendela CMD terpisah untuk <code>turtlesim_node</code>, <code>robot_subscriber</code>, <code>keyboard_publisher</code>, dan <code>rqt_graph</code>.</p>
+        </article>
+      </div>
+
+      <div class="card code-card">
+        <h3>Registrasi Entry Points (<code>setup.py</code>)</h3>
+        <pre><code>entry_points={
+    'console_scripts': [
+        'keyboard_publisher = robot_medis_pkg.keyboard_publisher:main',
+        'robot_subscriber = robot_medis_pkg.robot_subscriber:main',
+    ],
+},</code></pre>
+      </div>
+    </section>
+
+    <section id="kontrol" class="section">
+      <h2>Pemetaan Tombol Kendali</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tombol</th>
+              <th>Pesan Topik <code>/perintah_robot</code></th>
+              <th>Respon Robot (<code>turtlesim</code> &amp; Log)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>w</code> / <code>s</code></td>
+              <td><code>MAJU</code> / <code>MUNDUR</code></td>
+              <td>Bergerak lurus sesuai kecepatan mode aktif</td>
+            </tr>
+            <tr>
+              <td><code>a</code> / <code>d</code></td>
+              <td><code>BELOK_KIRI</code> / <code>BELOK_KANAN</code></td>
+              <td>Memutar arah hadap di tempat (<code>angular.z = ±1.5</code>)</td>
+            </tr>
+            <tr>
+              <td><code>1</code></td>
+              <td><code>MODE_KORIDOR</code></td>
+              <td>Mengatur kecepatan ke normal (<code>v = 2.0</code>)</td>
+            </tr>
+            <tr>
+              <td><code>2</code></td>
+              <td><code>MODE_ICU</code></td>
+              <td>Mengatur kecepatan ke aman/pelan (<code>v = 0.8</code>)</td>
+            </tr>
+            <tr>
+              <td><code>m</code> / <code>t</code></td>
+              <td><code>MULAI_ANTAR</code> / <code>OBAT_TIBA</code></td>
+              <td>Mencatat status misi pengantaran di log terminal</td>
+            </tr>
+            <tr>
+              <td><code>x</code></td>
+              <td><code>DARURAT</code></td>
+              <td>Rem darurat (<code>0.0</code>) disertai peringatan <code>WARN</code></td>
+            </tr>
+            <tr>
+              <td><code>q</code></td>
+              <td><code>BERHENTI</code></td>
+              <td>Menghentikan robot dan menutup node publisher</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="hasil" class="section">
+      <h2>Hasil Pengujian &amp; Dokumentasi Visual</h2>
+      <p class="section-lead">
+        Klik salah satu gambar untuk memperbesar tampilan dan melihat detail log atau grafik.
+      </p>
+
+      <div class="gallery-10">
+        <figure class="card media-card">
+          <div class="media-frame">
+            <img class="gallery-img" src="images/cmd%201%20aktifkan%20turtle.png" alt="CMD 1 menjalankan turtlesim_node" loading="lazy">
+          </div>
+          <figcaption><span class="img-num">01</span> <strong>CMD 1 — Aktifkan Turtlesim:</strong> Menjalankan node simulator <code>turtlesim_node</code>.</figcaption>
+        </figure>
+
+        <figure class="card media-card">
+          <div class="media-frame">
+            <img class="gallery-img" src="images/cmd%202%20robot%20subscriber.png" alt="CMD 2 menjalankan node robot_subscriber" loading="lazy">
+          </div>
+          <figcaption><span class="img-num">02</span> <strong>CMD 2 — Robot Subscriber:</strong> Menjalankan <code>robot_subscriber</code> untuk memproses logika kecepatan dan status.</figcaption>
+        </figure>
+
+        <figure class="card media-card">
+          <div class="media-frame">
+            <img class="gallery-img" src="images/cmd%203%20menggerakan%20turtle.png" alt="CMD 3 menjalankan keyboard_publisher untuk menggerakkan turtlesim" loading="lazy">
+          </div>
+          <figcaption><span class="img-num">03</span> <strong>CMD 3 — Menggerakkan Turtle:</strong> Pengiriman perintah lewat <code>keyboard_publisher</code>.</figcaption>
+        </figure>
+
+        <figure class="card media-card">
+          <div class="media-frame">
+            <img class="gallery-img" src="images/demo%20turtle%201.png" alt="Demo simulasi turtlesim robot pengantar obat bagian 1" loading="lazy">
+          </div>
+          <figcaption><span class="img-num">04</span> <strong>Demo Turtlesim 1:</strong> Tampilan awal lintasan simulasi robot pengantar obat.</figcaption>
+        </figure>
+
+        <figure class="card media-card">
+          <div class="media-frame">
+            <img class="gallery-img" src="images/demo%20turtle%202.png" alt="Demo simulasi turtlesim robot pengantar obat bagian 2" loading="lazy">
+          </div>
+          <figcaption><span class="img-num">05</span> <strong>Demo Turtlesim 2:</strong> Lanjutan lintasan simulasi pada pengujian mode dan navigasi.</figcaption>
+        </figure>
+
+        <figure class="card media-card">
+          <div class="media-frame">
+            <img class="gallery-img" src="images/tree%20package.png" alt="Struktur tree folder package robot_medis_pkg" loading="lazy">
+          </div>
+          <figcaption><span class="img-num">06</span> <strong>Struktur Folder Package:</strong> Hasil <code>tree /f C:\ros2_ws\src\robot_medis_pkg</code>.</figcaption>
+        </figure>
+
+        <figure class="card media-card">
+          <div class="media-frame">
+            <img class="gallery-img" src="images/hasil%20rqt%201.png" alt="Hasil visualisasi rqt_graph bagian 1" loading="lazy">
+          </div>
+          <figcaption><span class="img-num">07</span> <strong>Hasil RQT Graph 1:</strong> Visualisasi node dan topik aktif pada sistem ROS 2.</figcaption>
+        </figure>
+
+        <figure class="card media-card">
+          <div class="media-frame">
+            <img class="gallery-img" src="images/hasil%20rqt%202.png" alt="Hasil visualisasi rqt_graph bagian 2" loading="lazy">
+          </div>
+          <figcaption><span class="img-num">08</span> <strong>Hasil RQT Graph 2:</strong> Tampilan detail hubungan komunikasi antar node dan topik.</figcaption>
+        </figure>
+
+        <figure class="card media-card">
+          <div class="media-frame">
+            <img class="gallery-img" src="images/error%20kendala%201.png" alt="Dokumentasi error dan kendala pertama" loading="lazy">
+          </div>
+          <figcaption><span class="img-num">09</span> <strong>Error / Kendala 1:</strong> Bukti kendala teknis yang ditemukan selama proses konfigurasi atau pengujian.</figcaption>
+        </figure>
+
+        <figure class="card media-card">
+          <div class="media-frame">
+            <img class="gallery-img" src="images/error%20kendala%202.png" alt="Dokumentasi error dan kendala kedua" loading="lazy">
+          </div>
+          <figcaption><span class="img-num">10</span> <strong>Error / Kendala 2:</strong> Bukti kendala lanjutan sebelum penanganan troubleshooting.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="kendala" class="section">
+      <h2>Catatan Kendala &amp; Troubleshooting</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kendala / Pesan Error</th>
+              <th>Penyebab</th>
+              <th>Solusi yang Diterapkan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>RTI Connext DDS environment script not found</code></td>
+              <td>Peringatan opsional karena middleware RTI tidak terpasang.</td>
+              <td>Diabaikan karena ROS 2 tetap berjalan memakai Fast DDS bawaan.</td>
+            </tr>
+            <tr>
+              <td><code>LoadLibrary error: 126</code> &amp; gagal memuat RMW</td>
+              <td>Arsip <code>ros2-windows</code> diekstrak tanpa file <code>pixi.toml</code> sehingga DLL DDS belum tersedia.</td>
+              <td>Memasang <code>pixi.toml</code> versi Lyrical di <code>C:\dev\lyrical</code>, menjalankan <code>pixi install</code> dan <code>pixi shell</code>.</td>
+            </tr>
+            <tr>
+              <td><code>'ros2'</code> / <code>'rqt_graph' is not recognized</code></td>
+              <td><code>local_setup.bat</code> belum dipanggil di terminal baru atau path <code>C:\dev\lyrical\install</code> belum memuat <code>ros2.exe</code>.</td>
+              <td>Menjalankan <code>call C:\Users\HP\Downloads\PIXI\ros2-windows\local_setup.bat</code> di dalam <code>(pixi_ros2_lyrical)</code>.</td>
+            </tr>
+            <tr>
+              <td><code>plugin.xml not found</code> &amp; <code>foonathan::memory leaked</code></td>
+              <td>Cache path plugin lama serta peringatan normal Fast DDS saat node ditutup.</td>
+              <td>Menjalankan <code>rqt_graph --force-discover</code> pada CMD bersih agar <code>AMENT_PREFIX_PATH</code> tidak tercampur.</td>
+            </tr>
+            <tr>
+              <td><code>No module named 'colcon_core.output_style'</code></td>
+              <td>Ketidakcocokan versi antara <code>colcon-core</code> dan <code>colcon-output</code> di environment Pixi.</td>
+              <td>Menjalankan <code>python -m pip install --upgrade colcon-core</code> lalu mengulang <code>colcon build</code>.</td>
+            </tr>
+            <tr>
+              <td><code>No executable found</code> (<code>turtlesim_noderos2</code>)</td>
+              <td>Perintah ter-paste dua kali tanpa spasi.</td>
+              <td>Menekan <code>Esc</code>/<code>Ctrl + C</code> lalu menempel perintah satu kali saja.</td>
+            </tr>
+            <tr>
+              <td>Kura-kura mentok di tepi (<code>Oh no! I hit the wall!</code>)</td>
+              <td>Batas dinding kanvas <code>turtlesim</code> (<code>0</code> sampai <code>~11,09</code>).</td>
+              <td>Mundur (<code>s</code>) lalu belok (<code>a</code>/<code>d</code>), restart <code>turtlesim_node</code>, atau memanggil service <code>/reset</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="timeline" class="section">
+      <h2>Timeline Pengerjaan</h2>
+      <div class="timeline">
+        <div class="timeline-item">
+          <span class="timeline-date">Tahap 1</span>
+          <h3>Instalasi &amp; Troubleshooting Environment</h3>
+          <p>Konfigurasi Pixi, ROS 2 Lyrical, verifikasi <code>talker</code>, <code>rqt_graph</code>, dan <code>turtlesim</code>.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-date">Tahap 2</span>
+          <h3>Perancangan &amp; Pemrograman Node</h3>
+          <p>Pembuatan <code>robot_medis_pkg</code>, kode <code>keyboard_publisher.py</code>, <code>robot_subscriber.py</code>, dan perbaikan <code>colcon build</code>.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-date">Tahap 3</span>
+          <h3>Pengujian &amp; Pengumpulan Bukti Visual</h3>
+          <p>Uji skenario pengantaran mode Koridor/ICU, rem darurat, serta screenshot <code>tree</code> dan <code>rqt_graph</code>.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-date">Batas: 31 Des 2026</span>
+          <h3>Deploy GitHub Pages &amp; Pengumpulan UAS</h3>
+          <p>Publikasi web dokumentasi, verifikasi seluruh tautan dan gambar, lalu pengumpulan tugas akhir.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Dokumentasi UAS ROS 2 Lyrical • Simulasi Robot Pengantar Obat • 2026</p>
+    </div>
+  </footer>
+</body>
+</html>
